@@ -66,6 +66,8 @@ class ItemCard extends StatelessWidget {
             );
           }
           if (item.name == "Tambah Experience") {
+            final ok = await ensureLoggedIn(context);
+            if (!context.mounted || !ok) return;
             Navigator.push(
               context,
               MaterialPageRoute(
