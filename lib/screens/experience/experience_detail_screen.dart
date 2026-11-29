@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:myportofolio_mobile/models/experience.dart';
 import 'package:myportofolio_mobile/widgets/experience/experience_timeline_card.dart';
-import 'package:myportofolio_mobile/widgets/stars_box.dart';
+import 'package:myportofolio_mobile/widgets/star_row.dart';
 import 'package:myportofolio_mobile/widgets/text_box.dart';
 
 class ExperienceDetailScreen extends StatelessWidget {
@@ -57,21 +57,9 @@ class ExperienceDetailScreen extends StatelessWidget {
               ).textTheme.headlineLarge?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 6),
-            Wrap(
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 10,
-              runSpacing: 6,
-              children: [
-                StarsBox(starAmount: experience.starCount),
-                if (experience.starredByNames.isNotEmpty)
-                  Text(
-                    'Starred by: ${experience.starredByNames}',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: Color(0xFF636878),
-                    ),
-                  ),
-              ],
+            StarRow(
+              starCount: experience.starCount,
+              starredByNames: experience.starredByNames,
             ),
             const SizedBox(height: 12),
             ExperienceTimelineCard(

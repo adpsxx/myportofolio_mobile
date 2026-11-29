@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:myportofolio_mobile/models/project.dart';
 import 'package:myportofolio_mobile/widgets/project/project_thumbnail.dart';
 import 'package:myportofolio_mobile/widgets/project/project_url_card.dart';
-import 'package:myportofolio_mobile/widgets/stars_box.dart';
+import 'package:myportofolio_mobile/widgets/star_row.dart';
 import 'package:myportofolio_mobile/widgets/text_box.dart';
 
 class ProjectDetailScreen extends StatelessWidget {
@@ -32,9 +32,12 @@ class ProjectDetailScreen extends StatelessWidget {
                 context,
               ).textTheme.headlineLarge?.copyWith(fontWeight: FontWeight.bold),
             ),
-            const SizedBox(height: 3),
-            StarsBox(starAmount: project.starCount),
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
+            StarRow(
+              starCount: project.starCount,
+              starredByNames: project.starredByNames,
+            ),
+            const SizedBox(height: 12),
             DescriptionBox(message: project.description),
             const SizedBox(height: 8),
             if (project.projectLink.isNotEmpty) ...[
