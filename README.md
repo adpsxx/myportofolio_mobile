@@ -266,6 +266,12 @@ Pada pekan ini, penggunaan AI yang saya gunakan dipergunakan untuk bagian halama
 Model: Gemini 4 Neon
 chat log: ./chat_log.md
 
+### Week 3
+Pada pekan ini, saya menggunakan bantuan AI untuk membantu saya dalam mengerjakan bagian model Experience saya, terutama pada bagian otorisasi dan halaman details. Saya juga meminta bantuan AI untuk memberi contoh implementasi widget yang saya kurang mengerti dan juga memintanya untuk mengecek hasil pekerjaan saya jika sudah sesuai dengan alur yang diminta.
+
+Model: Gemini 4 Neon, ChatGPT Luna 5.6
+chat log: ./chat_log.md
+
 ### Strategi Prompting
 Saya membuat kode saya secara mandiri terlebih dahulu, lalu meminta AI untuk mereviewnya secara bertahap.
 
