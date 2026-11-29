@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:myportofolio_mobile/models/project.dart';
+import 'package:myportofolio_mobile/widgets/project/project_url_card.dart';
+import 'package:myportofolio_mobile/widgets/stars_box.dart';
+import 'package:myportofolio_mobile/widgets/text_box.dart';
 
 class ProjectDetailScreen extends StatelessWidget {
   const ProjectDetailScreen({super.key, required this.project});
@@ -9,7 +12,10 @@ class ProjectDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(project.title)),
+      appBar: AppBar(
+        title: Text("Project Detail"),
+        backgroundColor: Theme.of(context).primaryColor,
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -25,19 +31,18 @@ class ProjectDetailScreen extends StatelessWidget {
             ],
             Text(
               project.title,
-              style: Theme.of(context).textTheme.headlineSmall,
+              style: Theme.of(
+                context,
+              ).textTheme.headlineLarge?.copyWith(fontWeight: FontWeight.bold),
             ),
+            const SizedBox(height: 3),
+            StarsBox(starAmount: project.starCount),
             const SizedBox(height: 8),
-            Text('Description: ${project.description}'),
+            DescriptionBox(message: project.description),
             const SizedBox(height: 8),
             if (project.projectLink.isNotEmpty) ...[
-              Text('Project URL: ${project.projectLink}'),
+              ProjectUrlCard(url: project.projectLink),
               const SizedBox(height: 8),
-            ],
-            Text('Stars: ${project.starCount}'),
-            if (project.starredByNames.isNotEmpty) ...[
-              const SizedBox(height: 4),
-              Text('Starred by: ${project.starredByNames}'),
             ],
           ],
         ),
