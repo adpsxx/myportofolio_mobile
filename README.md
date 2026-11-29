@@ -10,27 +10,56 @@ Aplikasi ini menerapkan konsep komposisi widget dan declarative UI dengan memisa
 ## Project Structure
 ```text
 myportofolio_mobile/
-├── android/                            # Konfigurasi Android
-├── ios/                                # Konfigurasi iOS
-├── linux/                              # Konfigurasi build untuk Linux
-├── macos/                              # Konfigurasi build macOS
-├── web/                                # Aset dan konfigurasi untuk Web
-├── windows/                            # Konfigurasi build Windows
+├── .github/
+│   └── workflows/
+│       └── main.yaml                       # Pipeline CI/CD GitHub Actions (very_good_workflows + build APK)
+├── android/                                # Konfigurasi Android
+├── ios/                                    # Konfigurasi iOS
+├── linux/                                  # Konfigurasi build untuk Linux
+├── macos/                                  # Konfigurasi build macOS
+├── web/                                    # Aset dan konfigurasi untuk Web
+├── windows/                                # Konfigurasi build Windows
 ├── lib/
-│   ├── main.dart                       # Entry point aplikasi dan konfigurasi MaterialApp/theme
+│   ├── config.dart                         # Konfigurasi API_BASE_URL via --dart-define
+│   ├── main.dart                           # Entry point aplikasi, MultiProvider, dan tema Material 3
+│   ├── models/
+│   │   ├── experience.dart                 # Model JSON Experience (@JsonSerializable)
+│   │   └── project.dart                    # Model JSON Project (@JsonSerializable)
+│   ├── services/
+│   │   ├── api_client.dart                 # HTTP client DRF (GET/POST projects & experiences, token auth)
+│   │   └── auth_state.dart                 # ChangeNotifier state sesi autentikasi token
 │   ├── screens/
-│   │   ├── menu.dart                   # Halaman menu utama portofolio
-│   │   ├── project_form.dart           # Halaman formulir tambah proyek
-│   │   └── experience_form.dart        # Halaman formulir tambah experience
+│   │   ├── login_screen.dart               # Halaman login berbasis token
+│   │   ├── menu.dart                       # Halaman menu utama portofolio
+│   │   ├── experience/
+│   │   │   ├── experience_detail_screen.dart # Halaman detail experience
+│   │   │   ├── experience_form.dart        # Halaman formulir tambah experience (terautentikasi)
+│   │   │   └── experience_list_screen.dart # Halaman daftar experience (FutureBuilder + RefreshIndicator)
+│   │   └── project/
+│   │       ├── project_detail_screen.dart  # Halaman detail proyek
+│   │       ├── project_form.dart           # Halaman formulir tambah proyek (terautentikasi)
+│   │       └── project_list_screen.dart    # Halaman daftar proyek (FutureBuilder + RefreshIndicator)
 │   └── widgets/
-│       ├── left_drawer.dart            # Komponen drawer navigasi antarhalaman
-│       └── project_card.dart           # Komponen kartu aksi menu (ItemCard)
+│       ├── auth_guard.dart                 # Route guard ensureLoggedIn(context)
+│       ├── empty_page.dart                 # Tampilan saat daftar kosong (pull-to-refresh)
+│       ├── left_drawer.dart                # Komponen drawer navigasi antarhalaman & Login/Logout
+│       ├── menu_card.dart                  # Komponen kartu aksi menu (ItemCard)
+│       ├── star_row.dart                   # Baris jumlah star & daftar pemberi star
+│       ├── stars_box.dart                  # Pill jumlah star
+│       ├── text_box.dart                   # Kartu deskripsi (DescriptionBox)
+│       ├── experience/
+│       │   ├── experience_timeline_card.dart # Kartu timeline tanggal mulai/selesai experience
+│       │   └── experiences_card.dart       # Kartu item daftar experience
+│       └── project/
+│           ├── project_thumbnail.dart      # Widget gambar thumbnail 16:9 proyek
+│           ├── project_url_card.dart       # Kartu tautan URL proyek
+│           └── projects_card.dart          # Kartu item daftar proyek
 ├── test/
-│   └── widget_test.dart                # Test
-├── analysis_options.yaml               # Aturan linting dan analisis statis
-├── chat_log.md                         # Log percakapan AI (AI disclosure)
-├── pubspec.yaml                        # Metadata proyek dan daftar dependensi/aset
-└── README.md                           # Dokumentasi proyek, setup, dan jawaban tugas
+│   └── widget_test.dart                    # Unit test serialisasi JSON model
+├── analysis_options.yaml                   # Aturan linting dan analisis statis (exclude *.g.dart)
+├── chat_log.md                             # Log percakapan AI (AI disclosure)
+├── pubspec.yaml                            # Metadata proyek dan daftar dependensi/aset
+└── README.md                               # Dokumentasi proyek, setup, dan jawaban tugas
 ```
 
 ## Setup Instruction
@@ -138,6 +167,11 @@ flutter build apk --release --dart-define=API_BASE_URL=https://andranu-dhawy-myp
 ### Week 2
 - Add form for both experience and project.
 - Add navigation option from main menu screen and side drawer.
+
+### Week 3
+- Integrate Django REST Framework backend on Projects & Experiences.
+- Add token authentication.
+- Set up GitHub Actions CI/CD.
 
 ## Pertanyaan Reflektif
 ### Tugas 7
