@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:myportofolio_mobile/models/project.dart';
+import 'package:myportofolio_mobile/widgets/project/project_thumbnail.dart';
 import 'package:myportofolio_mobile/widgets/project/project_url_card.dart';
 import 'package:myportofolio_mobile/widgets/stars_box.dart';
 import 'package:myportofolio_mobile/widgets/text_box.dart';
@@ -22,11 +23,7 @@ class ProjectDetailScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (project.thumbnail.isNotEmpty) ...[
-              Image.network(
-                project.thumbnail,
-                errorBuilder: (context, error, stackTrace) =>
-                    const Text('Failed to load image.'),
-              ),
+              ProjectThumbnail(thumbnailUrl: project.thumbnail),
               const SizedBox(height: 16),
             ],
             Text(
