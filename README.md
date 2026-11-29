@@ -1,3 +1,5 @@
+[![CI](https://github.com/adpsxx/myportofolio_mobile/actions/workflows/main.yaml/badge.svg)](https://github.com/adpsxx/myportofolio_mobile/actions/workflows/main.yaml)
+
 # myportofolio_mobile
 
 ## Deskripsi
