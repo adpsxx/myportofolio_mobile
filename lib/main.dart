@@ -24,8 +24,17 @@ class MyApp extends StatelessWidget {
         title: 'MyPortfolio',
         theme: ThemeData(
           colorScheme: ColorScheme.fromSeed(
-            seedColor: Colors.indigo,
+            seedColor: const Color(0xFF3F51B5),
+            primary: const Color(0xFF3F51B5),
+            primaryContainer: const Color(0xFFE8ECF9),
+            onPrimaryContainer: const Color(0xFF303F9F),
             secondary: Colors.amber[700],
+            surface: const Color(0xFFF9F9FC),
+          ),
+          scaffoldBackgroundColor: const Color(0xFFF9F9FC),
+          appBarTheme: const AppBarTheme(
+            backgroundColor: Color(0xFF3F51B5),
+            foregroundColor: Colors.white,
           ),
           useMaterial3: true,
         ),

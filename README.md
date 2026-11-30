@@ -1,3 +1,5 @@
+[![CI](https://github.com/adpsxx/myportofolio_mobile/actions/workflows/main.yaml/badge.svg)](https://github.com/adpsxx/myportofolio_mobile/actions/workflows/main.yaml)
+
 # myportofolio_mobile
 
 ## Deskripsi
@@ -8,27 +10,56 @@ Aplikasi ini menerapkan konsep komposisi widget dan declarative UI dengan memisa
 ## Project Structure
 ```text
 myportofolio_mobile/
-├── android/                            # Konfigurasi Android
-├── ios/                                # Konfigurasi iOS
-├── linux/                              # Konfigurasi build untuk Linux
-├── macos/                              # Konfigurasi build macOS
-├── web/                                # Aset dan konfigurasi untuk Web
-├── windows/                            # Konfigurasi build Windows
+├── .github/
+│   └── workflows/
+│       └── main.yaml                       # Pipeline CI/CD GitHub Actions (very_good_workflows + build APK)
+├── android/                                # Konfigurasi Android
+├── ios/                                    # Konfigurasi iOS
+├── linux/                                  # Konfigurasi build untuk Linux
+├── macos/                                  # Konfigurasi build macOS
+├── web/                                    # Aset dan konfigurasi untuk Web
+├── windows/                                # Konfigurasi build Windows
 ├── lib/
-│   ├── main.dart                       # Entry point aplikasi dan konfigurasi MaterialApp/theme
+│   ├── config.dart                         # Konfigurasi API_BASE_URL via --dart-define
+│   ├── main.dart                           # Entry point aplikasi, MultiProvider, dan tema Material 3
+│   ├── models/
+│   │   ├── experience.dart                 # Model JSON Experience (@JsonSerializable)
+│   │   └── project.dart                    # Model JSON Project (@JsonSerializable)
+│   ├── services/
+│   │   ├── api_client.dart                 # HTTP client DRF (GET/POST projects & experiences, token auth)
+│   │   └── auth_state.dart                 # ChangeNotifier state sesi autentikasi token
 │   ├── screens/
-│   │   ├── menu.dart                   # Halaman menu utama portofolio
-│   │   ├── project_form.dart           # Halaman formulir tambah proyek
-│   │   └── experience_form.dart        # Halaman formulir tambah experience
+│   │   ├── login_screen.dart               # Halaman login berbasis token
+│   │   ├── menu.dart                       # Halaman menu utama portofolio
+│   │   ├── experience/
+│   │   │   ├── experience_detail_screen.dart # Halaman detail experience
+│   │   │   ├── experience_form.dart        # Halaman formulir tambah experience (terautentikasi)
+│   │   │   └── experience_list_screen.dart # Halaman daftar experience (FutureBuilder + RefreshIndicator)
+│   │   └── project/
+│   │       ├── project_detail_screen.dart  # Halaman detail proyek
+│   │       ├── project_form.dart           # Halaman formulir tambah proyek (terautentikasi)
+│   │       └── project_list_screen.dart    # Halaman daftar proyek (FutureBuilder + RefreshIndicator)
 │   └── widgets/
-│       ├── left_drawer.dart            # Komponen drawer navigasi antarhalaman
-│       └── project_card.dart           # Komponen kartu aksi menu (ItemCard)
+│       ├── auth_guard.dart                 # Route guard ensureLoggedIn(context)
+│       ├── empty_page.dart                 # Tampilan saat daftar kosong (pull-to-refresh)
+│       ├── left_drawer.dart                # Komponen drawer navigasi antarhalaman & Login/Logout
+│       ├── menu_card.dart                  # Komponen kartu aksi menu (ItemCard)
+│       ├── star_row.dart                   # Baris jumlah star & daftar pemberi star
+│       ├── stars_box.dart                  # Pill jumlah star
+│       ├── text_box.dart                   # Kartu deskripsi (DescriptionBox)
+│       ├── experience/
+│       │   ├── experience_timeline_card.dart # Kartu timeline tanggal mulai/selesai experience
+│       │   └── experiences_card.dart       # Kartu item daftar experience
+│       └── project/
+│           ├── project_thumbnail.dart      # Widget gambar thumbnail 16:9 proyek
+│           ├── project_url_card.dart       # Kartu tautan URL proyek
+│           └── projects_card.dart          # Kartu item daftar proyek
 ├── test/
-│   └── widget_test.dart                # Test
-├── analysis_options.yaml               # Aturan linting dan analisis statis
-├── chat_log.md                         # Log percakapan AI (AI disclosure)
-├── pubspec.yaml                        # Metadata proyek dan daftar dependensi/aset
-└── README.md                           # Dokumentasi proyek, setup, dan jawaban tugas
+│   └── widget_test.dart                    # Unit test serialisasi JSON model
+├── analysis_options.yaml                   # Aturan linting dan analisis statis (exclude *.g.dart)
+├── chat_log.md                             # Log percakapan AI (AI disclosure)
+├── pubspec.yaml                            # Metadata proyek dan daftar dependensi/aset
+└── README.md                               # Dokumentasi proyek, setup, dan jawaban tugas
 ```
 
 ## Setup Instruction
@@ -65,6 +96,68 @@ myportofolio_mobile/
    flutter run
    ```
 
+## How to Connect to the Backend
+
+Pastikan backend Django dari repositori web portofolio sudah terpasang dan berjalan:
+- **Repository Backend:** [https://github.com/adpsxx/myportofolios](https://github.com/adpsxx/myportofolios)
+- **Deployed Backend (PWS):** `https://andranu-dhawy-myportofolio.pws.cs.ui.ac.id`
+
+### Prasyarat Backend & Code Generation
+1. Di repositori **Django** (`myportofolios`), pastikan dependensi terpasang, migrasi sudah dijalankan (termasuk `rest_framework.authtoken`), dan kamu memiliki akun `superuser` untuk aksi tambah data (`POST`):
+   ```bash
+   pip install -r requirements.txt
+   python manage.py migrate
+   python manage.py createsuperuser
+   ```
+2. Di repositori **Flutter** (`myportofolio_mobile`), generate berkas serialisasi JSON (`*.g.dart`) terlebih dahulu:
+   ```bash
+   flutter pub get
+   dart run build_runner build --delete-conflicting-outputs
+   ```
+
+### 1. Django Lokal + Emulator Android
+Pastikan `10.0.2.2` sudah terdaftar di `ALLOWED_HOSTS` pada `portofolio/settings.py`.
+
+```bash
+# Terminal 1 (di repositori Django)
+python manage.py runserver
+
+# Terminal 2 (di repositori Flutter, menggunakan default http://10.0.2.2:8000)
+flutter run
+```
+
+### 2. Django Lokal + Chrome / Flutter Web
+```bash
+# Terminal 1 (di repositori Django)
+python manage.py runserver
+
+# Terminal 2 (di repositori Flutter)
+flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:8000
+```
+
+### 3. Django Lokal + Perangkat Android Fisik (via `adb`)
+Aktifkan **USB Debugging** pada perangkat Android dan hubungkan ke PC via USB.
+
+```bash
+# Terminal 1 (di repositori Django)
+python manage.py runserver
+
+# Terminal 2 (di repositori Flutter)
+adb reverse tcp:8000 tcp:8000
+flutter run --dart-define=API_BASE_URL=http://localhost:8000
+```
+
+### 4. Django Sudah Deploy (PWS / PaaS) + Flutter
+Saat menguji atau membangun APK terhadap server Django yang sudah di-deploy:
+
+```bash
+# Menjalankan Flutter secara lokal terhadap backend yang sudah di-deploy
+flutter run --dart-define=API_BASE_URL=https://andranu-dhawy-myportofolio.pws.cs.ui.ac.id
+
+# Membangun APK release yang mengarah ke backend yang sudah di-deploy
+flutter build apk --release --dart-define=API_BASE_URL=https://andranu-dhawy-myportofolio.pws.cs.ui.ac.id
+```
+
 ## Weekly Progress
 ### Week 1
 - Setup Flutter project dan Git.
@@ -74,6 +167,11 @@ myportofolio_mobile/
 ### Week 2
 - Add form for both experience and project.
 - Add navigation option from main menu screen and side drawer.
+
+### Week 3
+- Integrate Django REST Framework backend on Projects & Experiences.
+- Add token authentication.
+- Set up GitHub Actions CI/CD.
 
 ## Pertanyaan Reflektif
 ### Tugas 7
@@ -155,6 +253,25 @@ Mengisi string kosong pada Nama Proyek / Deskripsi Proyek akan ditolak oleh valu
 
 Properti seperti keyboardType: TextInputType.url hanya mengatur tata letak tombol pada keyboard agar user dapat dengan lebih mudah mengetikknya. User tetap bisa mengetik text yang tidak valid. Karena itu, validasi logika melalui validator tetap diperlukan untuk menjamin data benar-benar sesuai aturan sebelum diproses.
 
+### Tugas 9
+#### 1. Mengapa kita menggunakan @JsonSerializable(fieldRename: FieldRename.snake) dan @JsonKey(includeToJson: false) alih-alih mengirim objek Map<String, dynamic> mentah langsung dari widget? Jelaskan satu bug yang dicegah atau dapat dicegah oleh pendekatan ini pada model bagianmu.
+Penggunaan `@JsonSerializable(fieldRename: FieldRename.snake)` dan `@JsonKey(includeToJson: false)` membantu untuk mengecek kesalahan/error pada saat kompilasi dan memetakan secara otomatis antara Dart yang menggunakan camelCase dan Django Rest Framework yang menggunakan snake_case. Penggunaan `@JsonKey(includeToJson: false)` juga memastikan agar field yang bersifat read-only dan ditetapkan oleh server (seperti id) tetap terbaca saat deserialisasi fromJson(), tetapi tidak ikut dikirim pada body POST. Jika kita menggunakan `Map<String, dynamic>`, kunci JSON berupa string literal yang tersebar di banyak widget. Kompilator tidak bisa memeriksanya, jadi kesalahan baru muncul saat runtime atau saat server menolak request. Pada model Experience saya, pendekatan ini mencegah bug seperti typo kunci JSON, misalnya mengirim 'endedAt' alih-alih 'ended_at'.
+
+#### 2. Mengapa Future yang diteruskan ke FutureBuilder harus diinisialisasi di dalam initState() alih-alih langsung di dalam build(), dan mengapa ApiClient sebaiknya melempar ApiException daripada mengembalikan null pada respons HTTP non-2xx?
+Future yang diteruskan ke FutureBuilder diinisialisasi di dalam initState() karena metode build() di Flutter dapat dipanggil berulang kali setiap kali terjadi setState(), perubahan tema/orientasi, atau pembukaan drawer/keyboard. Jika pemanggilan `context.read<ApiClient>().getExperiences()` diletakkan di dalam build(), setiap rebuild akan mengirim ulang permintaan HTTP baru secara terus-menerus yang akan menjadi redundant karena data yang akan didapatkan sama saja.
+
+ApiClient sebaiknya melempar `ApiException(statusCode, message)` alih-alih mengembalikan null pada respons HTTP non-2xx agar request yang failed dapat dibedakan secara jelas dari data yang memang kosong dan membawa informasi kode status HTTP.
+
+#### 3. Bandingkan SessionAuthentication milik Django (dari Tutorial 04/07) dengan TokenAuthentication milik DRF (dari Tutorial 10). Mengapa myportfolio_mobile menggunakan TokenAuthentication sementara SessionAuthentication tetap diaktifkan pada backend Django?
+SessionAuthentication milik Django berbasis cookie yang secara otomatis disimpan dan dikirimkan oleh browser pada setiap request. Sebaliknya, TokenAuthentication milik DRF bersifat stateless tanpa cookie, klien menukarkan username dan password di `/api/v1/auth/token/` untuk memperoleh token, lalu menyertakan header `Authorization: Token <key>` secara eksplisit pada setiap request yang membutuhkan autentikasi.
+
+myportofolio_mobile menggunakan TokenAuthentication karena klien mobile tidak mengelola cookie secara alami seperti browser, sehingga autentikasi berbasis header token jauh lebih sederhana. Sementara itu, SessionAuthentication tetap diaktifkan pada Django agar situs web portofolio tetap berfungsi normal tanpa rusak.
+
+#### 4. Jelaskan peran job build (very_good_workflows) dan build_apk dalam pipeline .github/workflows/main.yaml milikmu (termasuk pemeriksaan apa saja yang dijalankan very_good_workflows di balik layar). Mengapa berkas *.g.dart dimasukkan ke .gitignore meskipun CI membutuhkannya untuk menganalisis dan membangun aplikasi?
+Dalam `.github/workflows/main.yaml`, job build berperan sebagai CI (Continuous Integration) menggunakan reusable workflow. Di balik layar, job ini menjalankan langkah setup, memeriksa pemformatan kode, menjalankan flutter analyze, dan mengeksekusi test yang tersedia. Sementara itu, job build_apk berperan sebagai CD dengan dependensi needs: build sehingga hanya berjalan apabila job build lulus. Job ini menjalankan flutter pub get, build_runner, membangun APK release, lalu mengunggah APK nya.
+
+Berkas *.g.dart dimasukkan ke .gitignore karena berkas tersebut merupakan generated code yang otomatis dibuat, bukan kode yang ditulis manual. Di CI, kebutuhan berkas *.g.dart tetap terpenuhi karena selalu dibangkitkan ulang secara otomatis sebelum proses analisis, pengujian, dan build APK.
+
 ## AI DISCLOSURE
 ### Week 1
 Pada pekan ini, penggunaaan AI yang saya lakukan hanya untuk bagian README.md dimana saya meminta AI untuk mengecek dan memastikan apakah project setup yang sudah saya masukkan benar. AI hanya saya gunakan sebagai metode untuk memvalidasi hal yang sudah saya buat.
@@ -166,6 +283,12 @@ chat log: ./chat_log.md
 Pada pekan ini, penggunaan AI yang saya gunakan dipergunakan untuk bagian halaman project dan experience form. Saya meminta bantuan AI untuk memastikan masing-masing field yang digunakan pada form tersebut sesuai dengan yang sudah saya buat pada versi web saya. Selain itu, saya juga meminta AI untuk mengecek bagian tugas yang sudah saya kerjakan dan yang belum saya kerjakan juga.
 
 Model: Gemini 4 Neon
+chat log: ./chat_log.md
+
+### Week 3
+Pada pekan ini, saya menggunakan bantuan AI untuk membantu saya dalam mengerjakan bagian model Experience saya, terutama pada bagian otorisasi dan halaman details. Saya juga meminta bantuan AI untuk memberi contoh implementasi widget yang saya kurang mengerti dan juga memintanya untuk mengecek hasil pekerjaan saya jika sudah sesuai dengan alur yang diminta.
+
+Model: Gemini 4 Neon, ChatGPT Luna 5.6
 chat log: ./chat_log.md
 
 ### Strategi Prompting

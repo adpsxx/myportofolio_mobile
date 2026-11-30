@@ -185,3 +185,380 @@ All code requirements are now complete!
 1. **Update `README.md`** — Add Pertanyaan Reflektif and AI Disclosure for Tugas 8 / Week 2 (and optionally update Project Structure & Weekly Progress).
 2. **Manual Testing** — Test card & drawer navigation, invalid & valid inputs (including picking/clearing a date), and returning to Home.
 3. **Final `git add`, `git commit`, and `git push`** — Commit and push updated `README.md`.
+
+
+# WEEK 3
+
+## User
+
+can you check if my implementation for api_client for experience correct
+
+## Assistant
+
+Hampir benar — `createExperience` sudah 100% benar, tapi ada **1 bug penting** di `getExperiences()` pada `lib/services/api_client.dart`:
+
+```dart
+// Salah:
+_uri('api/v1/experiences'),
+```
+
+Karena `_uri(path)` menggabungkan `'$baseUrl$path'`, tanpa `/` di awal URL-nya jadi `http://localhost:8000api/v1/experiences` (invalid port / error saat runtime!), dan tanpa `/` di akhir tidak cocok dengan route Django `/api/v1/experiences/`.
+
+Perbaikannya:
+
+```dart
+_uri('/api/v1/experiences/'),
+```
+
+*(Catatan kecil untuk CI nanti: jangan lupa jalankan `dart format .` sebelum push karena di baris 68 ada spasi sebelum `:` pada `'Accept' :`.)*
+
+## User
+
+so I just create each screen for experience (ignore the details one) can you check if its correct or no
+
+## Assistant
+
+Secara logika, **`ExperienceListScreen` dan `ExperienceCard` sudah benar**, tapi ada **3 unused import** (yang nanti bikin CI gagal) dan beberapa bagian navigasi/form yang belum dihubungkan:
+
+1. `lib/screens/experience_list_screen.dart` — Logika benar. Hapus 2 unused import (`models/project.dart` dan `widgets/projects_card.dart`).
+2. `lib/widgets/experiences_card.dart` — Logika benar. Hapus 1 unused import (`screens/project_detail_screen.dart`).
+3. Yang belum terhubung:
+   - `lib/widgets/menu_card.dart`: belum ada handler `"Lihat Experience"` → `ExperienceListScreen()`, dan `"Tambah Experience"` belum dilindungi `ensureLoggedIn(context)`.
+   - `lib/widgets/left_drawer.dart`: **Add Experience** belum dilindungi `ensureLoggedIn(context)`.
+   - `lib/screens/experience_form.dart`: tombol **Save** masih mock lokal (belum panggil `ensureLoggedIn` + `ApiClient.createExperience(...)`).
+
+## User
+
+is it good now?
+
+## Assistant
+
+Yes! `experience_list_screen.dart` dan `experiences_card.dart` sekarang **bersih — `flutter analyze` lolos dengan `No issues found!`**.
+
+## User
+
+can you finish and format the README for the backend setup guide, im to lazy
+
+## Assistant
+
+Done! Formatted and completed the **How to Connect to the Backend** section in `README.md` (without touching other sections):
+
+- Fixed the typo (`mobile version` → backend Django repo) and added your PWS URL (`https://andranu-dhawy-myportofolio.pws.cs.ui.ac.id`).
+- Added the backend & Flutter prerequisites (`pip install`, `migrate`, `createsuperuser`, `build_runner`).
+- Wrapped all 4 run scenarios (Android Emulator, Chrome/Web, physical Android via `adb reverse`, and deployed PWS) in proper Markdown headings and `bash` code blocks.
+
+## User
+
+why do I see overflow thing on my phone screen, what cause it?
+
+## Assistant
+
+The yellow-and-black `RIGHT OVERFLOWED BY 1.1 PIXELS` stripe on your home screen comes from the hardcoded `width` in `InfoCard` (`lib/screens/menu.dart`):
+
+- Outer `Padding` takes **32 px** (`16` left + `16` right).
+- Each of the 3 `Card` widgets has a default `4 px` horizontal margin on both sides = **24 px** total.
+- Each `InfoCard` forces `width: MediaQuery.of(context).size.width / 3.5`, so on ~384 px width: available `352.0 px` vs needed `353.1 px` → **1.1 px overflow**.
+
+Fix: wrap each `InfoCard` in `Expanded` inside the `Row` and remove the hardcoded `width`.
+
+## User
+
+can you wrap it with expanded, wrap anything else that might failed also with expanded
+
+## Assistant
+
+Done! Updated `lib/screens/menu.dart`:
+
+- Wrapped all 3 `InfoCard` widgets in `Expanded(...)` inside the `Row` and removed the hardcoded `width: MediaQuery.of(context).size.width / 3.5` from `InfoCard`.
+- Wrapped the page `body` in `SingleChildScrollView` (with `primary: false` on `GridView.count`) and centered the welcome text so it won't overflow vertically on smaller/landscape screens either.
+- Verified with `dart format --set-exit-if-changed` (**0 changed**) and `flutter analyze` (**`No issues found!`**).
+
+## User
+
+liat bagian 5.2, mengapa saya tidak perlu melakukan itu? *(melampirkan screenshot Langkah 5.2: Mengatur Variabel CI di GitHub `API_BASE_URL`)*
+
+## Assistant
+
+Perhatikan kalimat pertamanya: **"Jika `build_apk` menggunakan `--dart-define=API_BASE_URL=${{ vars.API_BASE_URL }}`..."**
+
+- Di `.github/workflows/main.yaml` saat ini masih memakai `flutter build apk --release` tanpa `${{ vars.API_BASE_URL }}`, jadi `build_apk` tidak butuh variabel GitHub tersebut dan tetap hijau (APK memakai default `http://10.0.2.2:8000`).
+- Langkah 5.2 baru diperlukan jika kamu ingin `app-release.apk` hasil GitHub Actions langsung mengarah ke backend PWS (`https://andranu-dhawy-myportofolio.pws.cs.ui.ac.id`) dengan menambahkan `--dart-define=API_BASE_URL=${{ vars.API_BASE_URL }}` dan membuat repository variable `API_BASE_URL` di GitHub Settings.
+
+## User
+
+check my implementation for this, which one I have done and Havent *(melampirkan PDF Individual Assignment 9)*
+
+## Assistant
+
+### Sudah Selesai
+- Model JSON & Code Generation (`lib/models/experience.dart` + `experience.g.dart`, `.gitignore`, `analysis_options.yaml`).
+- `ApiClient` (`getExperiences()` & `createExperience()`).
+- `ExperienceListScreen` (`FutureBuilder` di `initState()`, `RefreshIndicator`, loading/error+Retry/empty) & terhubung ke kartu `"Lihat Experience"` di `menu_card.dart`.
+- `.github/workflows/main.yaml` + `dart format` (`0 changed`) + `flutter analyze` (`No issues found!`).
+- Instruksi setup backend di `README.md`.
+
+### Belum Selesai
+1. `ExperienceDetailScreen` masih placeholder `Text('page')`.
+2. `LeftDrawer` belum punya menu ke `ExperienceListScreen`.
+3. Pengiriman formulir Experience terautentikasi: `"Tambah Experience"` (`menu_card.dart`), `"Add Experience"` (`left_drawer.dart`), dan `experience_form.dart` tombol Save masih mock lokal.
+4. Badge status CI di bagian atas `README.md`.
+5. Jawaban 4 Pertanyaan Reflektif (`### Assignment 9`), AI Disclosure Week 3, update Weekly Progress & Project Structure di `README.md`.
+6. Commit, push, & merge ke `main`.
+
+## User
+
+draw me a good design for detail screen project and experience
+
+## Assistant
+
+Proposed a Material 3 design for both `ProjectDetailScreen` (16:9 hero thumbnail card, bold title, amber star pill + starred-by line, white rounded description card, and project URL card) and `ExperienceDetailScreen` (soft indigo header card with category & ongoing status pills, title, star pill, 2-column timeline card for Started/Ended, and description card) matching the Indigo + Amber theme.
+
+## User
+
+draw it on figma, just create new project on mine
+
+## Assistant
+
+Created a new Figma file (`MyPortfolio Mobile - Detail Screens`: https://www.figma.com/design/IQKbpFhs2Ulfp2bLphtlIh) with both Material 3 mobile detail screens (`ProjectDetailScreen` & `ExperienceDetailScreen`, 390×844, Auto Layout, Roboto typography, and SVG icons), verified visually with a screenshot.
+
+## User
+
+what is the blue background color?
+
+## Assistant
+
+- AppBar / Primary Indigo: `#3F51B5` (`const Color(0xFF3F51B5)`)
+- Soft Blue/Indigo Card Tint: `#E8ECF9` (`const Color(0xFFE8ECF9)`)
+- Category Pill Background: `#DBE1F7` (`const Color(0xFFDBE1F7)`, text `#303F9F`)
+- Screen Background: `#F9F9FC` (`const Color(0xFFF9F9FC)`)
+
+## User
+
+put it as my main theme on main.dart
+
+## Assistant
+
+Updated `theme` in `lib/main.dart` with `primary: Color(0xFF3F51B5)`, `primaryContainer: Color(0xFFE8ECF9)`, `onPrimaryContainer: Color(0xFF303F9F)`, `secondary: Colors.amber[700]`, `surface` & `scaffoldBackgroundColor: Color(0xFFF9F9FC)`, and `appBarTheme` (Indigo `#3F51B5` with white text/icons). Verified with `dart format` and `flutter analyze` (`No issues found!`).
+
+## User
+
+which one is meant for the background and which one is for the card (about this project) color?
+
+## Assistant
+
+- Screen background (`Scaffold`): `#F9F9FC` (`const Color(0xFFF9F9FC)`).
+- "About This Project" card (and Project URL / Timeline / Description cards): pure white `#FFFFFF` (`Colors.white`) fill with `1px` border `#E5E7EE` (`const Color(0xFFE5E7EE)`).
+- Soft blue/indigo card (Experience header, thumbnail placeholder, link icon box): `#E8ECF9` (`colorScheme.primaryContainer`).
+
+## User
+
+make me widget for this *(melampirkan screenshot kartu Project URL)*
+
+## Assistant
+
+Provided a reusable `ProjectUrlCard` widget matching the Figma card (white rounded container with `#E5E7EE` border, `40×40` `primaryContainer` link icon box, `Project URL` label, and `SelectableText` URL).
+
+## User
+
+just store it somewhere in widgets folder
+
+## Assistant
+
+Saved `ProjectUrlCard` (located at `lib/widgets/project/project_url_card.dart`) and verified with `dart format` (`0 changed`) and `flutter analyze` (`No issues found!`).
+
+## User
+
+make the border style for project description similar to project url
+
+## Assistant
+
+Updated `DescriptionBox` in `lib/widgets/text_box.dart` from `Card` to a flat `Container` + `BoxDecoration` (`Colors.white`, `BorderRadius.circular(16)`, `Border.all(color: Color(0xFFE5E7EE))`, `padding: EdgeInsets.all(16)`) matching `ProjectUrlCard`. Verified with `dart format` and `flutter analyze` (`No issues found!`).
+
+## User
+
+what type of widget I should return if I want to make the star box (star box only) by myself?
+
+## Assistant
+
+Return a `Container` (`padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6)`, `color: Color(0xFFFFF3D5)`, `borderRadius: BorderRadius.circular(999)`) wrapping a `Row` with `mainAxisSize: MainAxisSize.min` containing the star `Icon`, `SizedBox(width: 6)`, and `Text`.
+
+## User
+
+can you set the project image size to be similar to the one on figma
+
+## Assistant
+
+Updated the thumbnail block in `lib/screens/project/project_detail_screen.dart` to a full-width `16:9` `AspectRatio` with `BoxFit.cover`, `BorderRadius.circular(16)`, `Clip.antiAlias`, `Color(0xFFE5E7EE)` border, and a `primaryContainer` fallback icon on error. Verified with `dart format` and `flutter analyze` (`No issues found!`).
+
+## User
+
+refactor it into ProjectThumbnail and store in on widgets
+
+## Assistant
+
+Created `ProjectThumbnail` in `lib/widgets/project/project_thumbnail.dart` and updated `lib/screens/project/project_detail_screen.dart` to use it. Verified with `dart format` and `flutter analyze` (`No issues found!`).
+
+## User
+
+create this timeline widget *(melampirkan screenshot kartu Timeline)*
+
+## Assistant
+
+Created `ExperienceTimelineCard` in `lib/widgets/experience/experience_timeline_card.dart` displaying `TIMELINE` header with calendar icon and a 2-column `Started` / `Ended` row (showing `Present` in green when `isOngoing || endedAt == null`). Formatted and verified with `flutter analyze` (`No issues found!`).
+
+## User
+
+okay so now check which part of the individual task I have finised and havent finished yet
+
+## Assistant
+
+Checked remaining Individual Assignment 9 items:
+- Done: Model + `build_runner`, `ApiClient`, `ExperienceListScreen`, `ExperienceDetailScreen` (except `category` & `starredByNames`), CI workflow, setup backend in `README.md`, `dart format` (`0 changed`), `flutter analyze` (`No issues found!`).
+- Remaining: add `category` & `starredByNames` to `ExperienceDetailScreen`, add list navigation in `LeftDrawer`, guard & wire `ExperienceFormPage` POST + `401` handling, add CI badge + `### Assignment 9` reflective answers + AI Disclosure & Weekly Progress in `README.md`.
+
+## User
+
+coba tambahkan kedua field tersebut
+
+## Assistant
+
+Added `experience.category` (indigo pill with readable label) and `experience.starredByNames` (inside `Wrap` next to `StarsBox`) to `lib/screens/experience/experience_detail_screen.dart`. Verified with `dart format` and `flutter analyze` (`No issues found!`).
+
+## User
+
+tambahkan juga starred by pada project details
+
+## Assistant
+
+Added `project.starredByNames` next to `StarsBox` inside `Wrap` in `lib/screens/project/project_detail_screen.dart`. Verified with `dart format` and `flutter analyze` (`No issues found!`).
+
+## User
+
+buat aja menjadi widget sendiri karena dipakai oleh kedua project dan experience
+
+## Assistant
+
+Created reusable `StarRow` widget in `lib/widgets/star_row.dart` combining `StarsBox` and optional `Starred by: ...` text, and refactored both `project_detail_screen.dart` and `experience_detail_screen.dart` to use it. Formatted and verified with `flutter analyze` (`No issues found!`).
+
+## User
+
+okay now do number 3, just make it same as the one I have on Project one
+
+## Assistant
+
+Completed authenticated Experience form submission matching `ProjectFormPage`:
+- Guarded `"Tambah Experience"` (`lib/widgets/menu_card.dart`) and `"Add Experience"` (`lib/widgets/left_drawer.dart`) with `ensureLoggedIn(context)`.
+- Added `_isSubmitting` and `_submit()` in `lib/screens/experience/experience_form.dart` calling `ensureLoggedIn(context)` → `ApiClient.createExperience(newExperience, token: token)`, showing confirmation dialog + reset on `201 Created`, and handling `ApiException` (`401` → logout & re-login; other errors → `SnackBar`).
+- Formatted and verified with `flutter analyze` (`No issues found!`).
+
+## User
+
+how to add CI batch
+
+## Assistant
+
+Provided the GitHub Actions CI status badge Markdown snippet for `adpsxx/myportofolio_mobile` (`main.yaml`) to place at the top of `README.md`.
+
+## User
+
+is it correct?
+
+## Assistant
+
+Verified the CI badge at line 1 of `README.md` — URL matches `adpsxx/myportofolio_mobile` and `main.yaml`.
+
+## User
+
+can you update the project structure now
+
+## Assistant
+
+Updated `## Project Structure` in `README.md` to reflect all current directories and files (`.github/workflows/main.yaml`, `config.dart`, `models/`, `services/`, `screens/experience/`, `screens/project/`, and `widgets/`).
+
+## User
+
+add weekly progress part to, just keep it short
+
+## Assistant
+
+Added 4 concise bullet points under `### Week 3` in `README.md`.
+
+## User
+
+Why doesn't the style work on line 15?
+
+## Assistant
+
+Checked the DescriptionBox style and its use of `Theme.of(context).colorScheme.primary`. The color comes from the app theme.
+
+## User
+
+How do I make this card full width?
+
+## Assistant
+
+Added `SizedBox(width: double.infinity)` around the card content, then removed the card margin so it fills and aligns with the available page content.
+
+## User
+
+Why is the text alignment not working?
+
+## Assistant
+
+Explained that `TextAlign.left` affects text within its own box, while the parent `Column` positions the `Text` widget. Set `crossAxisAlignment: CrossAxisAlignment.start`.
+
+## User
+
+Can you add small padding?
+
+## Assistant
+
+Added 8 px of padding around the card content in `lib/widgets/description_box.dart`.
+
+## User
+
+How do you add an icon on line 21?
+
+## Assistant
+
+Replaced the invalid icon/text expression in `lib/widgets/text_box.dart` with a `Row` containing an info icon, spacing, and title text.
+
+## User
+
+How do I set the border on this card?
+
+## Assistant
+
+Added a rounded rectangle card shape with a 1 px outline using the theme outline color.
+
+## User
+
+How do I set the font weight to bold on line 32?
+
+## Assistant
+
+Used `copyWith(fontWeight: FontWeight.bold)` on the existing headline text style in `lib/screens/project/project_detail_screen.dart`.
+
+## User
+
+Is the expression on line 23 of `stars_box.dart` correct?
+
+## Assistant
+
+Explained that `starAmount` is an `int`, so `as String` would fail at runtime. Changed it to string interpolation and handled singular/plural wording.
+
+## User
+
+What should my next commit message be?
+
+## Assistant
+
+Suggested `feat(experience): add authenticated experience submission` based on the Experience form and authentication changes in the worktree.
+
+## User
+
+Can you check whether my Experience API implementation is correct and similar to Project?
+
+## Assistant
+
+Compared the Experience form and `ApiClient` methods with their Project equivalents. `createExperience` uses the same POST pattern, token authorization, success check, and JSON decoding as `createProject`. The form also follows the Project form's validation, loading, success dialog, and error handling pattern. Flagged that the backend's expected `ended_at` date format could not be verified from this repository; the generated model currently serializes it as an ISO timestamp.
