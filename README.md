@@ -253,6 +253,25 @@ Mengisi string kosong pada Nama Proyek / Deskripsi Proyek akan ditolak oleh valu
 
 Properti seperti keyboardType: TextInputType.url hanya mengatur tata letak tombol pada keyboard agar user dapat dengan lebih mudah mengetikknya. User tetap bisa mengetik text yang tidak valid. Karena itu, validasi logika melalui validator tetap diperlukan untuk menjamin data benar-benar sesuai aturan sebelum diproses.
 
+### Tugas 9
+#### 1. Mengapa kita menggunakan @JsonSerializable(fieldRename: FieldRename.snake) dan @JsonKey(includeToJson: false) alih-alih mengirim objek Map<String, dynamic> mentah langsung dari widget? Jelaskan satu bug yang dicegah atau dapat dicegah oleh pendekatan ini pada model bagianmu.
+Penggunaan `@JsonSerializable(fieldRename: FieldRename.snake)` dan `@JsonKey(includeToJson: false)` membantu untuk mengecek kesalahan/error pada saat kompilasi dan memetakan secara otomatis antara Dart yang menggunakan camelSnake dan Django Rest Framework yang menggunakan snake_case. Penggunaan `@JsonKey(includeToJson: false)` juga memastikan agar field yang bersifat read-only dan ditetapkan oleh server (seperti id) tetap terbaca saat deserialisasi fromJson(), tetapi tidak ikut dikirim pada body POST. Jika kita menggunakan `Map<String, dynamic>`, kunci JSON berupa string literal yang tersebar di banyak widget. Kompilator tidak bisa memeriksanya, jadi kesalahan baru muncul saat runtime atau saat server menolak request. Pada model Experience saya, pendekatan ini mencegah bug seperti typo kunci JSON, misalnya mengirim 'endedAt' alih-alih 'ended_at'.
+
+#### 2. Mengapa Future yang diteruskan ke FutureBuilder harus diinisialisasi di dalam initState() alih-alih langsung di dalam build(), dan mengapa ApiClient sebaiknya melempar ApiException daripada mengembalikan null pada respons HTTP non-2xx?
+Future yang diteruskan ke FutureBuilder diinisialisasi di dalam initState() karena metode build() di Flutter dapat dipanggil berulang kali setiap kali terjadi setState(), perubahan tema/orientasi, atau pembukaan drawer/keyboard. Jika pemanggilan `context.read<ApiClient>().getExperiences()` diletakkan di dalam build(), setiap rebuild akan mengirim ulang permintaan HTTP baru secara terus-menerus yang akan menjadi redundant karena data yang akan didapatkan sama saja.
+
+ApiClient sebaiknya melempar `ApiException(statusCode, message)` alih-alih mengembalikan null pada respons HTTP non-2xx agar request yang failed dapat dibedakan secara jelas dari data yang memang kosong dan membawa informasi kode status HTTP.
+
+#### 3. Bandingkan SessionAuthentication milik Django (dari Tutorial 04/07) dengan TokenAuthentication milik DRF (dari Tutorial 10). Mengapa myportfolio_mobile menggunakan TokenAuthentication sementara SessionAuthentication tetap diaktifkan pada backend Django?
+SessionAuthentication milik Django berbasis cookie yang secara otomatis disimpan dan dikirimkan oleh browser pada setiap request. Sebaliknya, TokenAuthentication milik DRF bersifat stateless tanpa cookie, klien menukarkan username dan password di `/api/v1/auth/token/` untuk memperoleh token, lalu menyertakan header `Authorization: Token <key>` secara eksplisit pada setiap request yang membutuhkan autentikasi.
+
+myportofolio_mobile menggunakan TokenAuthentication karena klien mobile tidak mengelola cookie secara alami seperti browser, sehingga autentikasi berbasis header token jauh lebih sederhana. Sementara itu, SessionAuthentication tetap diaktifkan pada Django agar situs web portofolio tetap berfungsi normal tanpa rusak.
+
+#### 4. Jelaskan peran job build (very_good_workflows) dan build_apk dalam pipeline .github/workflows/main.yaml milikmu (termasuk pemeriksaan apa saja yang dijalankan very_good_workflows di balik layar). Mengapa berkas *.g.dart dimasukkan ke .gitignore meskipun CI membutuhkannya untuk menganalisis dan membangun aplikasi?
+Dalam `.github/workflows/main.yaml`, job build berperan sebagai CI (Continuous Integration) menggunakan reusable workflow. Di balik layar, job ini menjalankan langkah setup, memeriksa pemformatan kode, menjalankan flutter analyze, dan mengeksekusi test yang tersedia. Sementara itu, job build_apk berperan sebagai CD dengan dependensi needs: build sehingga hanya berjalan apabila job build lulus. Job ini menjalankan flutter pub get, build_runner, membangun APK release, lalu mengunggah APK nya.
+
+Berkas *.g.dart dimasukkan ke .gitignore karena berkas tersebut merupakan generated code yang otomatis dibuat, bukan kode yang ditulis manual. Di CI, kebutuhan berkas *.g.dart tetap terpenuhi karena selalu dibangkitkan ulang secara otomatis sebelum proses analisis, pengujian, dan build APK.
+
 ## AI DISCLOSURE
 ### Week 1
 Pada pekan ini, penggunaaan AI yang saya lakukan hanya untuk bagian README.md dimana saya meminta AI untuk mengecek dan memastikan apakah project setup yang sudah saya masukkan benar. AI hanya saya gunakan sebagai metode untuk memvalidasi hal yang sudah saya buat.
