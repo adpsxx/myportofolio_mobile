@@ -8,6 +8,7 @@ import 'package:myportofolio_mobile/screens/project/project_list_screen.dart';
 import 'package:myportofolio_mobile/services/auth_state.dart';
 import 'package:myportofolio_mobile/widgets/auth_guard.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class ItemCard extends StatelessWidget {
   final ItemHomepage item;
@@ -90,6 +91,22 @@ class ItemCard extends StatelessWidget {
                 builder: (context) => const ExperienceListScreen(),
               ),
             );
+          }
+          if (item.name == "Portofolio Web") {
+            final uri = Uri.parse(
+              'http://andranu-dhawy-myportofolio.pws.cs.ui.ac.id/',
+            );
+            final launched = await launchUrl(
+              uri,
+              mode: LaunchMode.externalApplication,
+            );
+            if (!launched && context.mounted) {
+              ScaffoldMessenger.of(context)
+                ..hideCurrentSnackBar()
+                ..showSnackBar(
+                  const SnackBar(content: Text('Gagal membuka browser.')),
+                );
+            }
           }
         },
         child: Container(
